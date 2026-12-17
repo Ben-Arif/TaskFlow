@@ -1,0 +1,509 @@
+
+@if (!isAuthenticated()) {
+  <main class="auth-page">
+    <div class="auth-glow auth-glow-one"></div>
+    <div class="auth-glow auth-glow-two"></div>
+
+    <div class="auth-layout">
+      <section class="auth-brand">
+        <a class="brand-logo" href="#" aria-label="TaskFlow">
+          <span>T</span>
+        </a>
+
+        <span class="eyebrow">VOTRE ESPACE DE TRAVAIL</span>
+
+        <h1>
+          Gérez vos projets.<br>
+          <span>Donnez vie à vos idées.</span>
+        </h1>
+
+        <p class="brand-description">
+          Organisez votre travail, suivez vos objectifs et
+          gérez tous vos projets depuis une plateforme unique.
+        </p>
+
+        <div class="feature-list">
+          <div class="feature-item">
+            <span class="feature-icon">✓</span>
+            <span>Une vue claire sur tous vos projets</span>
+          </div>
+
+          <div class="feature-item">
+            <span class="feature-icon">✓</span>
+            <span>Un suivi simple et efficace</span>
+          </div>
+
+          <div class="feature-item">
+            <span class="feature-icon">✓</span>
+            <span>Un espace personnel sécurisé</span>
+          </div>
+        </div>
+
+        <div class="brand-footer">
+          <span>TaskFlow © 2026</span>
+          <span>Productivité · Organisation · Simplicité</span>
+        </div>
+      </section>
+
+      <section class="auth-content">
+        <div class="auth-card">
+          <div class="mobile-brand">
+            <div class="mobile-brand-logo">T</div>
+            <span>TaskFlow</span>
+          </div>
+
+          <div class="auth-heading">
+            <span class="section-eyebrow">
+              {{
+                authMode === 'login'
+                  ? 'HEUREUX DE VOUS REVOIR'
+                  : 'REJOIGNEZ TASKFLOW'
+              }}
+            </span>
+
+            <h2>
+              {{
+                authMode === 'login'
+                  ? 'Bienvenue !'
+                  : 'Créer un compte'
+              }}
+            </h2>
+
+            <p>
+              {{
+                authMode === 'login'
+                  ? 'Connectez-vous pour retrouver vos projets.'
+                  : 'Créez votre compte pour commencer.'
+              }}
+            </p>
+          </div>
+
+          <div class="auth-tabs">
+            <button
+              type="button"
+              [class.active]="authMode === 'login'"
+              (click)="authMode = 'login'; authMessage = ''; authError = false">
+              Connexion
+            </button>
+
+            <button
+              type="button"
+              [class.active]="authMode === 'register'"
+              (click)="authMode = 'register'; authMessage = ''; authError = false">
+              Inscription
+            </button>
+          </div>
+
+          <form class="auth-form" (ngSubmit)="submitAuth()">
+            <div class="field">
+              <label for="authEmail">Adresse email</label>
+
+              <div class="input-box">
+                <span class="input-symbol">✉</span>
+
+                <input
+                  id="authEmail"
+                  type="email"
+                  name="authEmail"
+                  [(ngModel)]="authEmail"
+                  placeholder="nom@exemple.com"
+                  autocomplete="email"
+                  required
+                  email>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="authPassword">Mot de passe</label>
+
+              <div class="input-box">
+                <span class="input-symbol">♙</span>
+
+                <input
+                  id="authPassword"
+                  type="password"
+                  name="authPassword"
+                  [(ngModel)]="authPassword"
+                  placeholder="Minimum 8 caractères"
+                  [attr.autocomplete]="authMode === 'login' ? 'current-password' : 'new-password'"
+                  minlength="8"
+                  required>
+              </div>
+
+              @if (authMode === 'register') {
+                <small>Utilisez au moins 8 caractères.</small>
+              }
+            </div>
+
+            @if (authMessage) {
+              <div
+                class="auth-feedback"
+                [class.feedback-error]="authError"
+                role="alert">
+                {{ authMessage }}
+              </div>
+            }
+
+            <button
+              class="auth-submit"
+              type="submit"
+              [disabled]="authLoading">
+
+              @if (authLoading) {
+                <span class="spinner"></span>
+                Traitement en cours...
+              } @else {
+                {{
+                  authMode === 'login'
+                    ? 'Se connecter'
+                    : 'Créer mon compte'
+                }}
+                <span class="submit-arrow">→</span>
+              }
+            </button>
+          </form>
+
+          <div class="auth-security">
+            <span>◇</span>
+            Authentification via votre serveur TaskFlow
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+} @else {
+  <div class="container">
+
+    <!-- HEADER -->
+    <header class="header">
+      <div class="header-logo">
+        <div class="logo">T</div>
+
+        <div>
+          <h1>TaskFlow</h1>
+          <p>Gestion et suivi de vos projets</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="user-chip">
+          <div class="user-avatar">
+            {{ authEmail.charAt(0).toUpperCase() || 'U' }}
+          </div>
+
+          <div class="user-details">
+            <strong>Mon espace</strong>
+            <span>{{ authEmail }}</span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="logout-btn"
+          (click)="logout()">
+          <span>↪</span>
+          Déconnexion
+        </button>
+      </div>
+    </header>
+
+    <!-- STATISTIQUES -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-icon icon-purple">▤</div>
+          <span class="stat-tag">GLOBAL</span>
+        </div>
+        <span class="stat-label">Total des projets</span>
+        <h2>{{ totalProjects }}</h2>
+        <p>Tous les projets enregistrés</p>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-icon icon-green">↻</div>
+          <span class="stat-tag">ACTIF</span>
+        </div>
+        <span class="stat-label">En cours</span>
+        <h2>{{ inProgressProjects }}</h2>
+        <p>Projets en réalisation</p>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-icon icon-blue">✓</div>
+          <span class="stat-tag">ACHEVÉ</span>
+        </div>
+        <span class="stat-label">Terminés</span>
+        <h2>{{ completedProjects }}</h2>
+        <p>Projets finalisés</p>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-icon icon-orange">◷</div>
+          <span class="stat-tag">À SUIVRE</span>
+        </div>
+        <span class="stat-label">En attente</span>
+        <h2>{{ pendingProjects }}</h2>
+        <p>Projets à démarrer</p>
+      </div>
+    </section>
+
+    <!-- ERREUR -->
+    @if (errorMessage()) {
+      <div class="alert">
+        <span>!</span>
+        {{ errorMessage() }}
+      </div>
+    }
+
+    <!-- PANEL PRINCIPAL -->
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <span class="section-eyebrow">ESPACE DE TRAVAIL</span>
+          <h2>Gestion des projets</h2>
+          <p>Ajoutez, modifiez et suivez vos projets.</p>
+        </div>
+
+        <div class="panel-indicator">
+          <span class="indicator-dot"></span>
+          Tableau de bord
+        </div>
+      </div>
+
+      <!-- AJOUT -->
+      <form class="project-form" (ngSubmit)="addProject()">
+        <div class="form-group">
+          <label for="projectName">Nom du projet</label>
+          <input
+            id="projectName"
+            type="text"
+            name="name"
+            [(ngModel)]="name"
+            placeholder="Exemple : TaskFlow"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label for="projectStatus">Statut initial</label>
+          <select
+            id="projectStatus"
+            name="status"
+            [(ngModel)]="status"
+            required>
+            <option value="En cours">En cours</option>
+            <option value="Terminé">Terminé</option>
+            <option value="En attente">En attente</option>
+          </select>
+        </div>
+
+        <button
+          class="btn btn-primary add-btn"
+          type="submit"
+          [disabled]="loading()">
+          <span>＋</span>
+          Ajouter un projet
+        </button>
+      </form>
+
+      <!-- RECHERCHE ET FILTRES -->
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <label class="search-box">
+            <span>⌕</span>
+            <input
+              type="text"
+              name="searchText"
+              [(ngModel)]="searchText"
+              placeholder="Rechercher un projet...">
+          </label>
+        </div>
+
+        <div class="toolbar-right">
+          <label class="filter-label" for="selectedStatus">
+            Filtrer par statut
+          </label>
+
+          <select
+            id="selectedStatus"
+            class="filter-select"
+            name="selectedStatus"
+            [(ngModel)]="selectedStatus">
+            <option value="Tous">Tous les statuts</option>
+            <option value="En cours">En cours</option>
+            <option value="Terminé">Terminé</option>
+            <option value="En attente">En attente</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- PAGINATION -->
+      <div class="pagination">
+        <div class="pagination-caption">
+          <span class="pagination-symbol">▤</span>
+          Navigation des projets
+        </div>
+
+        <div class="pagination-controls">
+          <button
+            type="button"
+            (click)="previousPage()"
+            [disabled]="currentPage <= 1 || loading()">
+            ← Précédent
+          </button>
+
+          <span class="page-number">
+            Page <strong>{{ currentPage }}</strong> / {{ totalPages }}
+          </span>
+
+          <button
+            type="button"
+            (click)="nextPage()"
+            [disabled]="currentPage >= totalPages || loading()">
+            Suivant →
+          </button>
+        </div>
+      </div>
+
+      <!-- TABLEAU -->
+      @if (loading()) {
+        <div class="loading">
+          <span class="loading-spinner"></span>
+          <p>Chargement des projets...</p>
+        </div>
+      } @else {
+        <div class="table-wrapper">
+          <table class="projects-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nom du projet</th>
+                <th>Statut</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (project of filteredProjects; track project.id) {
+                <tr>
+                  <td>
+                    <span class="project-id">
+                      #{{ project.id }}
+                    </span>
+                  </td>
+
+                  @if (editingId === project.id) {
+                    <td colspan="2">
+                      <div class="edit-form">
+                        <input
+                          type="text"
+                          name="editName"
+                          [(ngModel)]="editName"
+                          placeholder="Nom du projet">
+
+                        <select
+                          name="editStatus"
+                          [(ngModel)]="editStatus">
+                          <option value="En cours">En cours</option>
+                          <option value="Terminé">Terminé</option>
+                          <option value="En attente">En attente</option>
+                        </select>
+                      </div>
+                    </td>
+
+                    <td>
+                      <div class="actions">
+                        <button
+                          type="button"
+                          class="btn-icon save-icon"
+                          title="Enregistrer"
+                          (click)="saveEdit()">
+                          ✓
+                        </button>
+
+                        <button
+                          type="button"
+                          class="btn-icon delete"
+                          title="Annuler"
+                          (click)="cancelEdit()">
+                          ✕
+                        </button>
+                      </div>
+                    </td>
+                  } @else {
+                    <td>
+                      <span class="project-name">
+                        {{ project.name }}
+                      </span>
+                    </td>
+
+                    <td>
+                      <span
+                        class="status"
+                        [class.status-en-cours]="project.status === 'En cours'"
+                        [class.status-termine]="project.status === 'Terminé'"
+                        [class.status-en-attente]="project.status === 'En attente'">
+                        {{ project.status }}
+                      </span>
+                    </td>
+
+                    <td>
+                      <div class="actions">
+                        <button
+                          type="button"
+                          class="btn-icon"
+                          title="Modifier"
+                          (click)="startEdit(project)">
+                          ✎
+                        </button>
+
+                        <button
+                          type="button"
+                          class="btn-icon delete"
+                          title="Supprimer"
+                          (click)="deleteProject(project)">
+                          🗑
+                        </button>
+                      </div>
+                    </td>
+                  }
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="4">
+                    <div class="empty-state">
+                      <div class="empty-icon">▤</div>
+                      <h3>Aucun projet trouvé</h3>
+                      <p>
+                        Aucun projet ne correspond à votre recherche.
+                      </p>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-footer">
+          <span>
+            <strong>{{ filteredProjects.length }}</strong>
+            projet(s) affiché(s) sur cette page
+          </span>
+
+          <span>
+            Total : <strong>{{ totalProjects }}</strong> projet(s)
+          </span>
+        </div>
+      }
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <span>© 2026 <strong>TaskFlow</strong></span>
+      <span>Gestion simple et efficace des projets.</span>
+    </footer>
+  </div>
+}
